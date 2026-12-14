@@ -1,4 +1,3 @@
-
 //!  SPDX-License-Identifier: MIT
 //!
 //! Copyright (c) 2023, eunomia-bpf
@@ -6,11 +5,16 @@
 //!
 
 use anyhow::{anyhow, Context};
-use clap::Parser;
+use clap::{Parser, ValueEnum};
 use rust_struct_bindgen_impl::{
-    btf::types::Btf, generate_bindgen_token_stream, helper::create_elf_with_btf_section,
-    object::ElfFile,
+    btf::types::Btf, generate_bindgen_token_stream, go::generate_go_bindings,
+    helper::create_elf_with_btf_section, object::ElfFile,
 };
+#[derive(Clone, Copy, ValueEnum)]
+enum Lang {
+    Rust,
+    Go,
+}
 #[derive(Parser)]
 #[command(about, long_about, version)]
 struct Args {
@@ -21,11 +25,24 @@ struct Args {
     )]
     use_btf: bool,
     #[arg(
-        help = "Formatted the generated code. Requires the installation of `rustfmt`",
+        help = "Formatted the generated code (Rust only). Requires the installation of `rustfmt`",
         short = 'f',
         long = "format"
     )]
     format: bool,
+    #[arg(
+        help = "Output language",
+        long = "lang",
+        value_enum,
+        default_value = "rust"
+    )]
+    lang: Lang,
+    #[arg(
+        help = "Package name of the generated Go file",
+        long = "go-package",
+        default_value = "main"
+    )]
+    go_package: String,
     #[arg(help = "The ELF file path. If with `use_btf`, should be the btf archive path")]
     file_path: String,
     #[arg(help = "Out file. If not given, print to stdout", short = 'o')]
@@ -43,10 +60,14 @@ fn main() -> anyhow::Result<()> {
     };
     let elf = ElfFile::parse(&elf_bin).map_err(|e| anyhow!("Failed to parse ELF: {}", e))?;
     let btf = Btf::load(&elf).map_err(|e| anyhow!("Failed to parse BTF: {}", e))?;
-    let generated_source = generate_bindgen_token_stream(&btf)
-        .with_context(|| anyhow!("Failed to generate rust code"))?
-        .to_string();
-    let generated_source = if args.format {
+    let generated_source = match args.lang {
+        Lang::Go => generate_go_bindings(&btf, &args.go_package)
+            .with_context(|| anyhow!("Failed to generate go code"))?,
+        Lang::Rust => generate_bindgen_token_stream(&btf)
+            .with_context(|| anyhow!("Failed to generate rust code"))?
+            .to_string(),
+    };
+    let generated_source = if args.format && matches!(args.lang, Lang::Rust) {
         rustfmt_wrapper::rustfmt(generated_source)
             .with_context(|| anyhow!("Failed to format the code"))?
     } else {

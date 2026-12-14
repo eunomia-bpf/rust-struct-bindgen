@@ -48,6 +48,8 @@ use types::{
     integer::generate_binding_for_integer, structure::generate_binding_for_struct,
 };
 pub(crate) mod cache;
+/// Go output backend
+pub mod go;
 /// Some helper functions
 pub mod helper;
 pub(crate) mod types;
