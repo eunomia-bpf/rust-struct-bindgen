@@ -7,13 +7,14 @@
 use anyhow::{anyhow, Context};
 use clap::{Parser, ValueEnum};
 use rust_struct_bindgen_impl::{
-    btf::types::Btf, generate_bindgen_token_stream, go::generate_go_bindings,
-    helper::create_elf_with_btf_section, object::ElfFile,
+    btf::types::Btf, c::generate_c_bindings, generate_bindgen_token_stream,
+    go::generate_go_bindings, helper::create_elf_with_btf_section, object::ElfFile,
 };
 #[derive(Clone, Copy, ValueEnum)]
 enum Lang {
     Rust,
     Go,
+    C,
 }
 #[derive(Parser)]
 #[command(about, long_about, version)]
@@ -63,6 +64,9 @@ fn main() -> anyhow::Result<()> {
     let generated_source = match args.lang {
         Lang::Go => generate_go_bindings(&btf, &args.go_package)
             .with_context(|| anyhow!("Failed to generate go code"))?,
+        Lang::C => {
+            generate_c_bindings(&btf).with_context(|| anyhow!("Failed to generate c code"))?
+        }
         Lang::Rust => generate_bindgen_token_stream(&btf)
             .with_context(|| anyhow!("Failed to generate rust code"))?
             .to_string(),

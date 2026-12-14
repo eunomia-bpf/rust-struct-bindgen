@@ -24,7 +24,7 @@ Arguments:
 Options:
   -b, --btf                      The provided file is a plain btf archive
   -f, --format                   Formatted the generated code (Rust only). Requires the installation of `rustfmt`
-      --lang <LANG>              Output language [default: rust] [possible values: rust, go]
+      --lang <LANG>              Output language [default: rust] [possible values: rust, go, c]
       --go-package <GO_PACKAGE>  Package name of the generated Go file [default: main]
   -o <OUT_FILE>                  Out file. If not given, print to stdout
   -h, --help                     Print help
@@ -48,3 +48,13 @@ rust-struct-bindgen-cli --lang go --go-package main event.bpf.o -o event.go
 ```
 
 Bitfields are rejected as in the Rust output, and fields whose type is a union or an anonymous struct are not supported. The Go tests live in `rust-struct-bindgen-impl/tests/go` and run from `cargo test` when `go` is on `PATH`.
+
+## C output
+
+With `--lang c`, the CLI emits a C header with a packed copy of every named struct, as `c-struct-bindgen` does: the padding the compiler would insert is written out as `char __padN[...]` fields, pointers become `uint64_t`, and each struct is followed by a `static_assert` on its size, so the copy has the BPF layout on any host. Integer fields use fixed-width types, enum fields an integer of the enum's size, and nested structs are emitted before the structs that use them.
+
+```console
+rust-struct-bindgen-cli --lang c event.bpf.o -o event.h
+```
+
+The C tests live in `rust-struct-bindgen-impl/tests/c`; they check every field offset against the BTF with a C compiler when `cc` is on `PATH`.

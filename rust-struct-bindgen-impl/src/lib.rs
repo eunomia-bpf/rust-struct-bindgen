@@ -47,6 +47,8 @@ use types::{
     float::generate_binding_for_float, generate_binding_for_pointer,
     integer::generate_binding_for_integer, structure::generate_binding_for_struct,
 };
+/// C packed-struct output backend
+pub mod c;
 pub(crate) mod cache;
 /// Go output backend
 pub mod go;
