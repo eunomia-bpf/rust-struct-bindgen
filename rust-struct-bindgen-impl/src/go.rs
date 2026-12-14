@@ -338,16 +338,18 @@ impl<'a> GoGen<'a> {
             if is_char(self.btf, lookup_types(self.btf, a.val_type_id)?) {
                 self.uses_cstring = true;
                 let n = a.nelems as usize;
+                // A block scopes `v` and `err` without an `if ...; else`,
+                // which golint flags (indent-error-flow).
                 indent(out, level);
-                writeln!(
-                    out,
-                    "if v, err := bindgenCString({}); err != nil {{",
-                    off.range(n)
-                )?;
+                out.push_str("{\n");
                 indent(out, level + 1);
+                writeln!(out, "v, err := bindgenCString({})", off.range(n))?;
+                indent(out, level + 1);
+                out.push_str("if err != nil {\n");
+                indent(out, level + 2);
                 writeln!(out, "return fmt.Errorf(\"{}: %w\", err)", label)?;
-                indent(out, level);
-                out.push_str("} else {\n");
+                indent(out, level + 1);
+                out.push_str("}\n");
                 indent(out, level + 1);
                 writeln!(out, "{} = v", dst)?;
                 indent(out, level);
@@ -497,11 +499,15 @@ impl<'a> GoGen<'a> {
                 out.push_str("}\n");
             }
             BtfType::Struct(_) => {
-                writeln!(out, "if v, err := {}.ToBytes(); err != nil {{", src)?;
+                out.push_str("{\n");
                 indent(out, level + 1);
+                writeln!(out, "v, err := {}.ToBytes()", src)?;
+                indent(out, level + 1);
+                out.push_str("if err != nil {\n");
+                indent(out, level + 2);
                 writeln!(out, "return nil, fmt.Errorf(\"{}: %w\", err)", label)?;
-                indent(out, level);
-                out.push_str("} else {\n");
+                indent(out, level + 1);
+                out.push_str("}\n");
                 indent(out, level + 1);
                 writeln!(out, "copy({}, v)", off.from())?;
                 indent(out, level);
