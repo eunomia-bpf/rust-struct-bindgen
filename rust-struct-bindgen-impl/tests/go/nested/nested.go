@@ -40,15 +40,19 @@ func (s *outer) FromBytes(b []byte) error {
 // ToBytes encodes s as the 64 bytes of a C struct outer.
 func (s *outer) ToBytes() ([]byte, error) {
 	b := make([]byte, 64)
-	if v, err := s.One.ToBytes(); err != nil {
-		return nil, fmt.Errorf("outer.one: %w", err)
-	} else {
+	{
+		v, err := s.One.ToBytes()
+		if err != nil {
+			return nil, fmt.Errorf("outer.one: %w", err)
+		}
 		copy(b[0:], v)
 	}
 	for i0 := 0; i0 < 2; i0++ {
-		if v, err := s.Many[i0].ToBytes(); err != nil {
-			return nil, fmt.Errorf("outer.many: %w", err)
-		} else {
+		{
+			v, err := s.Many[i0].ToBytes()
+			if err != nil {
+				return nil, fmt.Errorf("outer.many: %w", err)
+			}
 			copy(b[12+i0*12:], v)
 		}
 	}
@@ -73,9 +77,11 @@ func (s *inner) FromBytes(b []byte) error {
 		return fmt.Errorf("inner: expected 12 bytes, got %d", len(b))
 	}
 	s.Id = binary.LittleEndian.Uint32(b[0:])
-	if v, err := bindgenCString(b[4:12]); err != nil {
-		return fmt.Errorf("inner.name: %w", err)
-	} else {
+	{
+		v, err := bindgenCString(b[4:12])
+		if err != nil {
+			return fmt.Errorf("inner.name: %w", err)
+		}
 		s.Name = v
 	}
 	return nil
