@@ -2,12 +2,18 @@
 name = "rust-struct-bindgen-proc-macro"
 version = "0.1.0"
 edition = "2021"
+description = "Procedural macros that embed rust-struct-bindgen bindings generated from a BTF file or ELF object"
+license = "MIT"
+repository = "https://github.com/eunomia-bpf/rust-struct-bindgen"
+readme = "../README.md"
+keywords = ["btf", "bindgen", "ebpf", "wasm"]
+categories = ["development-tools::ffi", "development-tools::procedural-macro-helpers"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
 proc-macro2 = "1.0.56"
-rust-struct-bindgen-impl = { path = "../rust-struct-bindgen-impl" }
+rust-struct-bindgen-impl = { path = "../rust-struct-bindgen-impl", version = "0.1.0" }
 syn = "2.0.15"
 
 [lib]
