@@ -38,15 +38,19 @@ func (s *S) FromBytes(b []byte) error {
 			}
 		}
 	}
-	if v, err := bindgenCString(b[96:116]); err != nil {
-		return fmt.Errorf("S.str: %w", err)
-	} else {
+	{
+		v, err := bindgenCString(b[96:116])
+		if err != nil {
+			return fmt.Errorf("S.str: %w", err)
+		}
 		s.Str = v
 	}
 	for i0 := 0; i0 < 10; i0++ {
-		if v, err := bindgenCString(b[116+i0*20:][:20]); err != nil {
-			return fmt.Errorf("S.str_arr: %w", err)
-		} else {
+		{
+			v, err := bindgenCString(b[116+i0*20:][:20])
+			if err != nil {
+				return fmt.Errorf("S.str_arr: %w", err)
+			}
 			s.StrArr[i0] = v
 		}
 	}
