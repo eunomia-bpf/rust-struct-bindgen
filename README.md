@@ -58,3 +58,20 @@ rust-struct-bindgen-cli --lang c event.bpf.o -o event.h
 ```
 
 The C tests live in `rust-struct-bindgen-impl/tests/c`; they check every field offset against the BTF with a C compiler when `cc` is on `PATH`.
+
+## C output with cJSON functions
+
+With `--lang c-json`, the header holds the same packed structs as `--lang c` (include it instead of the `--lang c` header, not next to it) plus, for every struct, the cJSON functions of `c-struct-bindgen -j`:
+
+```c
+char *marshal_struct_event__to_json_str(const struct event *src);              // free with cJSON_free
+struct event *unmarshal_struct_event__from_json_str(struct event *dst, const char *src); // dst, or NULL
+```
+
+`marshal_struct_event__to_json` and `unmarshal_struct_event__from_json` do the same on a `cJSON` tree. Integers up to 32 bits, enums, `bool` and floats become JSON numbers, 64-bit integers and pointers decimal strings, `char` arrays strings (up to the first NUL), other arrays JSON arrays and nested structs JSON objects. Unmarshal fails when a field is missing or has the wrong JSON type. The header includes `"cJSON.h"`, so build with cJSON on the include path (for the system package, `-I/usr/include/cjson -lcjson`).
+
+```console
+rust-struct-bindgen-cli --lang c-json event.bpf.o -o event-json.h
+```
+
+The test `c_json_roundtrip` compiles these headers against cJSON and round-trips structs through JSON; without a system cJSON it downloads cJSON.c/cJSON.h of a pinned release into its temporary directory, and it is skipped when `cc` or cJSON is unavailable.
