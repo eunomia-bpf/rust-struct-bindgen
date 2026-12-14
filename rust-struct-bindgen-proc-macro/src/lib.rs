@@ -13,7 +13,7 @@ use syn::{parse_macro_input, LitStr};
 /// Generate binding source codes for the BTF info in the provided ELF
 ///
 /// The calling syntax should be:
-/// ```rust
+/// ```ignore
 /// btf_struct_bindgen_with_elf!("xxx.bpf.o");
 /// ```
 ///
@@ -37,7 +37,7 @@ pub fn btf_struct_bindgen_with_elf(input: TokenStream) -> TokenStream {
 /// Generate binding source codes for the provided BTF archive
 ///
 /// The calling syntax should be:
-/// ```rust
+/// ```ignore
 /// btf_struct_bindgen_with_btf!("xxx.btf");
 /// ```
 ///
