@@ -2,6 +2,12 @@
 name = "rust-struct-bindgen-impl"
 version = "0.1.0"
 edition = "2021"
+description = "Generate Rust code that reads and writes native C structs described by BTF"
+license = "MIT"
+repository = "https://github.com/eunomia-bpf/rust-struct-bindgen"
+readme = "../README.md"
+keywords = ["btf", "bindgen", "ebpf", "wasm"]
+categories = ["development-tools::ffi"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
