@@ -49,6 +49,8 @@ use types::{
 };
 /// C packed-struct output backend
 pub mod c;
+/// C cJSON marshal/unmarshal output backend
+pub mod c_json;
 pub(crate) mod cache;
 /// Go output backend
 pub mod go;
