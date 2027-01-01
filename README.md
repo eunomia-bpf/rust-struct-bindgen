@@ -24,7 +24,7 @@ Arguments:
 Options:
   -b, --btf                      The provided file is a plain btf archive
   -f, --format                   Formatted the generated code (Rust only). Requires the installation of `rustfmt`
-      --lang <LANG>              Output language [default: rust] [possible values: rust, go, c]
+      --lang <LANG>              Output language [default: rust] [possible values: rust, go, c, c-json]
       --go-package <GO_PACKAGE>  Package name of the generated Go file [default: main]
   -o <OUT_FILE>                  Out file. If not given, print to stdout
   -h, --help                     Print help
