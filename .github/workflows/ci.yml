@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Go, C compiler, and cJSON
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential libcjson-dev golang-go
+      - name: Run cargo test across all backends (Rust, Go, C, cJSON)
+        run: cargo test --all-targets
